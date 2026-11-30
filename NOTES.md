@@ -932,3 +932,217 @@ Oldest queued item age: 183.8 seconds
 **Result:** Passed. After the worker was terminated and restarted, the queue recovered and all 20 items reached a terminal state. One item was skipped, with no permanent failures or pending jobs.
 
 **Learning:** ARQ retry and recovery mechanisms allow interrupted work to resume. Idempotent processing helps prevent duplicate document records.
+
+## D11 · Chunking: two strategies
+
+<!-- chunks:start -->
+| | fixed | structure |
+|---|---|---|
+| Documents | 62 | 62 |
+| Chunks | 676 | 870 |
+| Parents (bigger context) | 0 | 140 |
+| Tokens in all chunks | 257,316 | 222,223 |
+| Smallest | 11 | 11 |
+| 10% are below | 383 | 56 |
+| Median | 398 | 194 |
+| 90% are below | 399 | 528 |
+| Largest | 399 | 1,169 |
+| Tiny (under 20 tokens) | 1 | 16 |
+| Over the limit | 0 | 158 |
+| Exact duplicates | 11 | 65 |
+| Document with most chunks | National List (28%) | National List (15%) |
+| of kind `code` | 0 | 69 |
+| of kind `list` | 0 | 9 |
+| of kind `table` | 0 | 126 |
+| of kind `text` | 676 | 666 |
+
+Chunk limit: 400 tokens. Histogram (tokens: chunks):
+
+```
+fixed
+       0-49                                2
+      50-99                                5
+    100-199 #                              19
+    200-299 #                              20
+    300-399 ############################## 630
+    400-599                                0
+    600-999                                0
+      1000+                                0
+structure
+       0-49 ##########                     79
+      50-99 ##############                 118
+    100-199 ############################## 248
+    200-299 #################              137
+    300-399 ###############                128
+    400-599 #############                  106
+    600-999 ######                         47
+      1000+ #                              7
+```
+<!-- chunks:end -->
+
+# D11 – Chunking Strategies: Final Notes
+
+## 1. Chunking execution
+
+Executed both chunking strategies successfully.
+
+```powershell
+uv run python scripts/chunk_corpus.py --strategy fixed
+uv run python scripts/chunk_stats.py
+uv run python scripts/chunk_stats.py --spot 5 --strategy structure
+uv run python scripts/chunk_stats.py --spot 5 --strategy fixed
+```
+
+Both strategies completed without errors.
+
+## 2. Chunk statistics
+
+| Metric | Fixed | Structure |
+|---|---:|---:|
+| Documents | 62 | 62 |
+| Chunks | 676 | 870 |
+| Parents (bigger context) | 0 | 140 |
+| Tokens in all chunks | 257,316 | 222,223 |
+| Smallest | 11 | 11 |
+| 10% are below | 383 | 56 |
+| Median | 398 | 194 |
+| 90% are below | 399 | 528 |
+| Largest | 399 | 1,169 |
+| Tiny (under 20 tokens) | 1 | 16 |
+| Over the limit | 0 | 158 |
+| Exact duplicates | 11 | 65 |
+| Code chunks | 0 | 69 |
+| List chunks | 0 | 9 |
+| Table chunks | 0 | 126 |
+| Text chunks | 676 | 666 |
+
+**Chunk limit:** 400 tokens.
+
+## 3. Spot-check results
+
+Five chunks from each strategy were inspected using seed 11.
+
+| # | Strategy | Document | Page | Tokens | Makes sense alone? | Problem |
+|---|---|---|---|---:|---|---|
+| 1 | Structure | Extra Models | 1 | 242 | Yes | None |
+| 2 | Structure | Extra Models | 1 | 179 | Yes | None |
+| 3 | Structure | Form Data | 1 | 93 | Yes | Short but understandable |
+| 4 | Structure | Classes as Dependencies | 1 | 260 | Yes | None |
+| 5 | Structure | SQL (Relational) Databases | 18 | 407 | Partially | Code example is cut off |
+| 6 | Fixed | Classes as Dependencies | 5 | 320 | Yes | Starts with incomplete preceding context |
+| 7 | Fixed | Sub-dependencies | 1 | 398 | Yes | None |
+| 8 | Fixed | Dependencies with yield | 1 | 399 | Yes | None |
+| 9 | Fixed | Simple OAuth2 with Password and Bearer | 7 | 393 | Partially | Starts mid-sentence |
+| 10 | Fixed | Bigger Applications - Multiple Files | 2 | 398 | Partially | Starts mid-code example |
+
+## 4. Strategy comparison
+
+**Structure-based chunking:**
+- Preserves document headings and hierarchy.
+- Separates tables, lists and code into identifiable chunk types.
+- Produces useful context for retrieval.
+- Has 126 table chunks and 69 code chunks.
+- Some chunks exceed the 400-token limit.
+
+**Fixed chunking:**
+- Produces consistent chunk sizes.
+- All chunks remain within the 400-token limit.
+- Has fewer exact duplicates.
+- Can split sentences and code examples across boundaries.
+
+## 5. My decision
+
+I chose the **structure-based chunking strategy** because it preserves document structure and provides separate table and code chunks.
+
+Evidence:
+- It produced 126 table chunks.
+- Four out of five inspected structure chunks were independently understandable, with one incomplete code example.
+
+## 6. Chunk size
+
+**Target: 200–400 tokens.**
+
+This provides a balance between useful context and manageable retrieval size. Oversized structure chunks should be split while preserving headings and complete sections.
+
+## 7. Medicine retrieval test
+
+Question:
+
+"Is Telmisartan 40 mg available under Jan Aushadhi, and what is its MRP?"
+
+The Telmisartan search did not return a matching result in the supplied terminal output.
+
+Therefore:
+- Structure chunk: Not identified.
+- Fixed chunk: Not identified.
+- Preferred answer-containing chunk: Cannot be determined yet.
+
+The medicine availability and MRP must be verified against the source documents before making a conclusion.
+
+## 8. One thing that went wrong today, and how I fixed it
+
+Some chunks started or ended in the middle of sentences and code examples. I ran spot checks on both chunking strategies and compared their statistics to identify these issues. The results helped me understand why preserving document structure is important for accurate retrieval.
+
+## 9. Final conclusion
+
+Structure-based chunking is my selected strategy because it preserves headings, tables, lists and code structure better than fixed chunking. However, oversized chunks and incomplete boundaries still need improvement. The next step is to refine chunk splitting and validate retrieval using the Telmisartan medicine question.
+
+
+### Corpus decision: release notes
+
+I chose to exclude release notes from the medicine retrieval corpus. They account for approximately 44% of the chunks but have little relevance to the application's main questions about generic medicine matching, composition, strength, NLEM status, and prices. Keeping them would consume a large portion of the retrieval index without providing proportional value.
+
+The original source files are retained; exclusion applies to retrieval indexing, not source deletion.
+
+
+
+### Why semantic chunking was not implemented
+
+Semantic chunking splits documents when the meaning changes, using embeddings of individual sentences to identify semantic boundaries.
+
+I did not implement it today because it requires generating sentence-level embeddings before the final chunks exist. This introduces additional embedding requests, processing time, and cost.
+
+Tomorrow's embedding stage already generates embeddings for the chunks produced by the selected strategy. Those embeddings can support retrieval without paying for a separate sentence-level embedding pass today.
+
+I chose to keep the current structure-based strategy for this milestone and avoid additional embedding cost and implementation complexity.
+
+
+
+### Table boundary inspection
+
+I inspected NLEM 2022 table chunks, including page 105, chunk 1201. The chunk contains medicine names and dosage strengths, but does not contain the complete table header. The preceding chunk contains a header from a different subsection, so it cannot safely provide the missing column context.
+
+This demonstrates a limitation of the current chunking output: table rows can be retrieved without their complete header. Table-aware chunking should preserve the header alongside the rows so that medicine, healthcare level, and dosage strength remain interpretable.
+
+
+
+### Fixed chunking comparison
+
+Fixed chunking produces chunks close to the 400-token target, but it can split code examples and explanatory sections at arbitrary boundaries. The inspected samples include incomplete code and missing context at chunk boundaries.
+
+For NLEM table retrieval, the key additional test is whether medicine rows remain together with their column headers. The current sample does not establish the frequency of header separation, so a corpus-wide or targeted NLEM inspection is still required.
+
+
+
+
+### Fixed chunking: NLEM table inspection
+
+I inspected 100 fixed-strategy chunks. NLEM tables showed fragmented headers and
+repeated or malformed columns. For example, the chunk from page 105 begins with
+only the dosage-form column header instead of the complete Medicine, Level of
+Healthcare, and Dosage form(s) and strength(s) header.
+
+This makes fixed chunking risky for medicine retrieval because a medicine row
+may be separated from the column labels needed to interpret it correctly.
+Structure-based chunking is preferable, although its table boundaries still
+need validation.
+
+
+
+### NLEM table inspection
+
+I inspected the NLEM chunks using structure-based chunking. It generally keeps medicine names, healthcare levels, dosage forms, and strengths together in table chunks. For example, chunk 3176 on page 105 contains the table header and medicine rows together.
+
+However, table context is not consistently preserved across chunk boundaries. Chunks 3177 and 3178 begin with medicine rows before the complete column header appears. This could make retrieval ambiguous because a medicine row may be separated from its column labels.
+
+I chose structure-based chunking because it preserves table structure better than fixed-size chunking, but table-header propagation remains a limitation. A future improvement should repeat the original table header in every chunk created from a multi-chunk table.
