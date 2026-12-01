@@ -1,11 +1,11 @@
-
-{"q":"Is Telmisartan 40 mg available under Jan Aushadhi, and what is its MRP?","expect":[{"doc":"ProductList.aspx"},{"doc":"product-portfolio/product-view-list"}]}
-{"q":"Is Metformin on the NLEM 2022, and at which level of care?","expect":[{"doc":"nlem2022.pdf"}]}
-{"q":"What is the Jan Aushadhi price of Atorvastatin 10 mg tablets?","expect":[{"doc":"ProductList.aspx"},{"doc":"product-portfolio/product-view-list"}]}
-{"q":"My father takes Glimepiride 2 mg + Metformin 500 mg SR twice a day and Telmisartan 40 mg once a day. What are the exact Jan Aushadhi matches and the monthly saving against Rs 3,000?","expect":[{"doc":"ProductList.aspx"},{"doc":"product-portfolio/product-view-list"}]}
-{"q":"Compare NLEM 2015 and NLEM 2022 for antidiabetic medicines: what was added or removed?","expect":[{"doc":"nlem2015"},{"doc":"nlem2022.pdf"}]}
-{"q":"Is the Jan Aushadhi Kendra on my street open now and does it have stock?","expect":[]}
-{"q":"How much can I save monthly if I buy generic diabetes medicines instead of branded ones?","expect":[]}
-{"q":"Is there a generic alternative for my father's BP medicine, Telmisartan?","expect":[{"doc":"ProductList.aspx"},{"doc":"product-portfolio/product-view-list"}]}
-{"q":"What is the difference between Metformin 500 mg normal tablets and SR tablets?","expect":[]}
-{"q":"Can I find all these diabetes and BP medicines at Jan Aushadhi, and what will be the total monthly cost?","expect":[{"doc":"ProductList.aspx"},{"doc":"product-portfolio/product-view-list"}]}
+{"q": "Is Telmisartan 40 mg available under Jan Aushadhi, and what is its MRP?", "expect": [{"doc": "ProductList.aspx"}, {"doc": "product-portfolio/product-view-list"}]}
+{"q": "Is Metformin on the NLEM 2022, and at which level of care?", "expect": [{"doc": "nlem2022.pdf"}]}
+{"q": "What is the Jan Aushadhi price of Atorvastatin 10 mg tablets?", "expect": [{"doc": "ProductList.aspx"}, {"doc": "product-portfolio/product-view-list"}]}
+{"q": "My father takes Glimepiride 2 mg + Metformin 500 mg SR twice a day and Telmisartan 40 mg once a day. What are the exact Jan Aushadhi matches and the monthly saving against Rs 3,000?", "expect": [{"doc": "ProductList.aspx"}, {"doc": "product-portfolio/product-view-list"}]}
+{"q": "Compare NLEM 2015 and NLEM 2022 for antidiabetic medicines: what was added or removed?", "expect": [{"doc": "nlem2015"}, {"doc": "nlem2022.pdf"}]}
+{"q": "Is the Jan Aushadhi Kendra on my street open now and does it have stock?", "expect": []}
+{"q": "Where can I find the official NPPA medicine ceiling-price lists to compare regulated prices with Jan Aushadhi MRPs?", "expect": [{"doc": "therapeuticcategorywiseceilingpricelist"}, {"doc": "compendiumofprice"}]}
+{"q": "Is there a generic alternative for my father's BP medicine, Telmisartan?", "expect": [{"doc": "ProductList.aspx"}, {"doc": "product-portfolio/product-view-list"}]}
+{"q": "What is the difference between Metformin 500 mg normal tablets and SR tablets?", "expect": []}
+{"q": "Can I find all these diabetes and BP medicines at Jan Aushadhi, and what will be the total monthly cost?", "expect": [{"doc": "ProductList.aspx"}, {"doc": "product-portfolio/product-view-list"}]}
+{"q": "ஜன் ஔஷதி திட்டத்தில் டெல்மிசார்டன் 40 மி.கி. கிடைக்கிறதா? அதன் அதிகபட்ச சில்லறை விலை (MRP) என்ன?", "expect": [{"doc": "ProductList.aspx"}, {"doc": "product-portfolio/product-view-list"}]}
