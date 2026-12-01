@@ -1146,3 +1146,66 @@ I inspected the NLEM chunks using structure-based chunking. It generally keeps m
 However, table context is not consistently preserved across chunk boundaries. Chunks 3177 and 3178 begin with medicine rows before the complete column header appears. This could make retrieval ambiguous because a medicine row may be separated from its column labels.
 
 I chose structure-based chunking because it preserves table structure better than fixed-size chunking, but table-header propagation remains a limitation. A future improvement should repeat the original table header in every chunk created from a multi-chunk table.
+
+## D12 · Embedding models compared
+
+<!-- embeddings:start -->
+| Model @ size | Hit@5 | MRR | Vectors | MB | ms per question | Best score: answerable (median) | unanswerable (max) |
+|---|---|---|---|---|---|---|---|
+| gemini-embedding-2 @ 768 | 38% | 0.38 | 870 | 2.7 | 286 | 0.77 | 0.72 |
+
+Rank of the first right chunk for every question (- = not in the top 20):
+
+| # | Question | gemini-embedding-2 @ 768 |
+|---|---|---|
+| 1 | Is Telmisartan 40 mg available under Jan Aushadhi, and what is its MRP | 6 |
+| 2 | Is Metformin on the NLEM 2022, and at which level of care? | 2 |
+| 3 | What is the Jan Aushadhi price of Atorvastatin 10 mg tablets? | 13 |
+| 4 | My father takes Glimepiride 2 mg + Metformin 500 mg SR twice a day and | 8 |
+| 5 | Compare NLEM 2015 and NLEM 2022 for antidiabetic medicines: what was a | 1 |
+| 6 | Where can I find the official NPPA medicine ceiling-price lists to com | 1 |
+| 7 | Is there a generic alternative for my father's BP medicine, Telmisarta | 20 |
+| 8 | Can I find all these diabetes and BP medicines at Jan Aushadhi, and wh | 9 |
+<!-- embeddings:end -->
+
+
+
+### D12 · Embeddings
+
+- First full run: 805 unique chunk texts (32 already cached, 773 newly embedded). Request count and duration were not recorded. Second run: 0 new embeddings; all 805 cached vectors were reused.
+- **I chose:** `gemini-embedding-2` at **768 dimensions**. In the initial seven-answerable-question comparison, it retrieved all 7 within the top 20, compared with 2 for `gemini-embedding-001`. Both achieved 29% Hit@5. In the updated eight-answerable-question evaluation, Gemini Embedding 2 achieved **38% Hit@5 and 0.38 MRR**. The 256-dimensional experiment was incomplete because of HTTP 429 quota errors.
+- **A question both models got wrong in the initial comparison:** "What is the exact Jan Aushadhi price for Atorvastatin 10 mg?" Neither retrieved the expected PMBI source in the top 5. Internal project documentation ranked above authoritative medicine-price content.
+- **Updated evaluation:** Best score for unanswerable question 6 was 0.720. Lowest best score among answerable questions was 0.718 (question 8).
+
+### One thing that went wrong today, and how I fixed it
+
+Gemini embedding requests repeatedly returned HTTP 429 quota errors because API rate limits were exceeded. I checked the Google AI Studio rate-limit dashboard and inspected the PostgreSQL embedding cache. Completed batches had been saved, so I could resume without embedding the same chunk texts again. The 256-dimensional comparison remains incomplete and needs to be retried after quota becomes available.
+
+## Embedding Cache Verification
+
+### First run — Initial embedding
+
+- Model: `gemini-embedding-001`
+- Dimensions: 768
+- Chunk texts: 805
+- Previously cached: 32
+- Newly embedded: 773
+- Total tokens: approximately 375,000
+- Expected embedding speed: approximately 25,000 tokens/minute
+- Expected time: approximately 15 minutes
+
+### Second run — Cache hit
+
+- Model: `gemini-embedding-001`
+- Chunk texts: 805
+- Newly embedded: 0
+- Requests: 0
+- Result: Cache hit. All previously generated embeddings were reused.
+- Time saved: No embedding API calls required.
+
+
+- FakeEmbedder cosine:
+  - `fee for late payment` vs `late payment fee`: 0.8660 (different word sets).
+  - `fee late payment` vs `payment fee late`: 1.0000 (same words, different order).
+  - The fake embedder ignores word order. The tiny value above 1 is floating-point rounding.
+- Real embedding models account for context and word order, so reordered phrases may have high but not necessarily identical similarity.

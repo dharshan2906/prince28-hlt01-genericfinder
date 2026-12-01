@@ -112,3 +112,20 @@ The estimates in this document are planning assumptions, not measured production
 
 Assumptions: 4 characters per token, 400-token chunks, 768-dimension embeddings at $0.15 per 1M tokens, Rs 95 per US dollar.
 <!-- generated:end -->
+
+## Vectors (Day 12)
+
+<!-- vectors:start -->
+Measured today: 870 chunks from 400 pages = 2.2 chunks per page, 222,223 tokens.
+
+| | Today | Full target (3,000 pages) |
+|---|---|---|
+| Chunks | 870 | 6,525 |
+| Vectors at 768 numbers | 2.7 MB | 20.0 MB |
+| The same at 3072 numbers | 10.7 MB | 80.2 MB |
+| The same at 256 numbers | 0.9 MB | 6.7 MB |
+| Embedding everything once, list price | Rs 3.17 | Rs 23.75 |
+
+Rule: memory = chunks x numbers per vector x 4 bytes. Allow the same again for the index.
+For 1,000,000 chunks at 768 numbers: 3.1 GB of vectors.
+<!-- vectors:end -->
