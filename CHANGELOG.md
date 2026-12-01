@@ -17,3 +17,22 @@ All notable changes to GenericFinder are documented here.
 - Configuration and environment management.
 - Retrieval evaluation and scope guard tests.
 '@ | Set-Content CHANGELOG.md
+
+
+
+# Changelog
+
+All notable changes to GenericFinder are documented here.
+
+## [Unreleased]
+
+### Added
+- Daily development precheck script in `dev/start-day.ps1`.
+- Development workflow documentation in `dev/README.md`.
+- Medicine Golden Test Suite in `eval/medicine_golden_set.jsonl`.
+- Automated golden test runner in `tests/unit/test_medicine_golden.py`.
+- Initial exact generic medicine matching functionality.
+
+### Testing
+- Added medicine matching test cases.
+- Verified exact match, wrong strength, wrong ingredient, missing strength, and dosage form scenarios.
